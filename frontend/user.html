@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Loans - LoanPay Tracker</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="dashboard">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>LoanPay<span class="neon">Tracker</span></h2>
+                <div class="user-info">
+                    <span id="user-name">User</span><br>
+                    <small>Borrower</small>
+                </div>
+            </div>
+
+            <nav>
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="#" class="nav-link active" data-page="dashboard">💰 My Loans</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link" data-page="payments">📝 Payment History</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link" data-page="profile">👤 My Profile</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link" onclick="logout()">🚪 Logout</a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <!-- Dashboard Page -->
+            <div id="dashboard-page" class="page-content">
+                <div class="top-bar">
+                    <h1 class="page-title">My Loans</h1>
+                </div>
+
+                <div id="motivational-quote-container"></div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="total-borrowed">TZS 0</div>
+                        <div class="stat-label">Total Borrowed</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="total-paid">TZS 0</div>
+                        <div class="stat-label">Total Paid</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="remaining-balance">TZS 0</div>
+                        <div class="stat-label">Remaining Balance</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Active Loans</h2>
+                    </div>
+                    <div id="loans-list"></div>
+                </div>
+            </div>
+
+            <!-- Payments Page -->
+            <div id="payments-page" class="page-content hidden">
+                <div class="top-bar">
+                    <h1 class="page-title">Payment History</h1>
+                </div>
+
+                <div class="card">
+                    <div id="payments-list"></div>
+                </div>
+            </div>
+
+            <!-- Profile Page -->
+            <div id="profile-page" class="page-content hidden">
+                <div class="top-bar">
+                    <h1 class="page-title">My Profile</h1>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Profile Information</h2>
+                    </div>
+                    <div id="profile-error" class="error-message"></div>
+                    <div id="profile-success" class="success-message"></div>
+                    <form id="profile-form">
+                        <div class="form-group">
+                            <label>Username</label>
+                            <input type="text" id="profile-username" disabled>
+                        </div>
+                        <div class="form-group">
+                            <label>Full Name *</label>
+                            <input type="text" id="profile-fullname" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Email (Optional)</label>
+                            <input type="email" id="profile-email">
+                        </div>
+                        <div class="form-group">
+                            <label>Phone Number (Optional)</label>
+                            <input type="tel" id="profile-phone">
+                        </div>
+                        <div class="form-group">
+                            <label>Address (Optional)</label>
+                            <textarea id="profile-address"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary neon-button">Update Profile</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Change Password</h2>
+                    </div>
+                    <div id="password-error" class="error-message"></div>
+                    <div id="password-success" class="success-message"></div>
+                    <form id="password-form">
+                        <div class="form-group">
+                            <label>Current Password</label>
+                            <input type="password" id="current-password" required>
+                        </div>
+                        <div class="form-group">
+                            <label>New Password</label>
+                            <input type="password" id="new-password" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Confirm New Password</label>
+                            <input type="password" id="confirm-password" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary neon-button">Change Password</button>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Make Payment Modal -->
+    <div id="payment-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Submit Payment</h2>
+                <button class="close-modal" onclick="closeModal('payment-modal')">&times;</button>
+            </div>
+            <div id="payment-error" class="error-message"></div>
+            <div id="payment-success" class="success-message"></div>
+            <form id="payment-form">
+                <input type="hidden" id="payment-loan-id">
+                <div class="form-group">
+                    <label>Loan Details</label>
+                    <div id="loan-details" style="padding: 15px; background: var(--tertiary-dark); border-radius: 8px; margin-bottom: 15px;">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Payment Amount (TZS)</label>
+                    <input type="number" id="payment-amount" min="0" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label>Notes (Optional)</label>
+                    <textarea id="payment-notes" placeholder="Add any notes about this payment..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary neon-button">Submit Payment</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/auth.js"></script>
+    <script src="js/user.js"></script>
+</body>
+</html>

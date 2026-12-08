@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - LoanPay Tracker</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="dashboard">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>LoanPay<span class="neon">Tracker</span></h2>
+                <div class="user-info">
+                    <span id="admin-name">Admin</span><br>
+                    <small>Administrator</small>
+                </div>
+            </div>
+
+            <nav>
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="#" class="nav-link active" data-page="dashboard">📊 Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link" data-page="pending">⏳ Pending Payments</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link" data-page="quickloan">⚡ Quick Loan</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link" data-page="loans">💰 Manage Loans</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link" data-page="users">👥 Manage Users</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link" data-page="settings">⚙️ Settings</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link" onclick="logout()">🚪 Logout</a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <!-- Dashboard Page -->
+            <div id="dashboard-page" class="page-content">
+                <div class="top-bar">
+                    <h1 class="page-title">Dashboard</h1>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="total-users">0</div>
+                        <div class="stat-label">Total Borrowers</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="active-loans">0</div>
+                        <div class="stat-label">Active Loans</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="pending-payments">0</div>
+                        <div class="stat-label">Pending Payments</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="total-amount">TZS 0</div>
+                        <div class="stat-label">Total Outstanding</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Recent Payments</h2>
+                    </div>
+                    <div id="recent-payments"></div>
+                </div>
+            </div>
+
+            <!-- Pending Payments Page -->
+            <div id="pending-page" class="page-content hidden">
+                <div class="top-bar">
+                    <h1 class="page-title">Pending Payments</h1>
+                </div>
+
+                <div class="card">
+                    <div id="pending-payments-list"></div>
+                </div>
+            </div>
+
+            <!-- Quick Loan Page -->
+            <div id="quickloan-page" class="page-content hidden">
+                <div class="top-bar">
+                    <h1 class="page-title">⚡ Quick Loan</h1>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Add Quick Loan</h2>
+                    </div>
+                    <div id="quickloan-error" class="error-message"></div>
+                    <div id="quickloan-success" class="success-message"></div>
+
+                    <form id="quickloan-form">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+                            <div class="form-group">
+                                <label>Borrower Name *</label>
+                                <input type="text" id="ql-name" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Phone Number</label>
+                                <input type="tel" id="ql-phone">
+                            </div>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+                            <div class="form-group">
+                                <label>Loan Amount (TZS) *</label>
+                                <input type="number" id="ql-amount" min="0" step="0.01" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Due Date</label>
+                                <input type="date" id="ql-duedate">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Address</label>
+                            <textarea id="ql-address" rows="2"></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Notes</label>
+                            <textarea id="ql-notes" rows="2" placeholder="E.g., To pay tomorrow, borrowed for emergency, etc."></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary neon-button">➕ Add Quick Loan</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Quick Loans Today</h2>
+                    </div>
+                    <div id="quickloans-list"></div>
+                </div>
+            </div>
+
+            <!-- Loans Management Page -->
+            <div id="loans-page" class="page-content hidden">
+                <div class="top-bar">
+                    <h1 class="page-title">Manage Loans</h1>
+                    <button class="btn btn-primary btn-sm neon-button" onclick="showAddLoanModal()">➕ Add New Loan</button>
+                </div>
+
+                <div class="card">
+                    <div id="loans-list"></div>
+                </div>
+            </div>
+
+            <!-- Users Management Page -->
+            <div id="users-page" class="page-content hidden">
+                <div class="top-bar">
+                    <h1 class="page-title">Manage Users</h1>
+                    <button class="btn btn-primary btn-sm neon-button" onclick="showAddUserModal()">➕ Add New User</button>
+                </div>
+
+                <div class="card">
+                    <div id="users-list"></div>
+                </div>
+            </div>
+
+            <!-- Settings Page -->
+            <div id="settings-page" class="page-content hidden">
+                <div class="top-bar">
+                    <h1 class="page-title">Settings</h1>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">General Settings</h2>
+                    </div>
+                    <div class="form-group">
+                        <label>Enable Motivational Quotes</label>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="quotes-toggle">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Motivational Quotes</h2>
+                        <button class="btn btn-primary btn-sm neon-button" onclick="showAddQuoteModal()">➕ Add Quote</button>
+                    </div>
+                    <div id="quotes-list"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add Loan Modal -->
+    <div id="add-loan-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Add New Loan</h2>
+                <button class="close-modal" onclick="closeModal('add-loan-modal')">&times;</button>
+            </div>
+            <div id="loan-error" class="error-message"></div>
+            <form id="add-loan-form">
+                <div class="form-group">
+                    <label>Select User</label>
+                    <select id="loan-user" required></select>
+                </div>
+                <div class="form-group">
+                    <label>Loan Amount (TZS)</label>
+                    <input type="number" id="loan-amount" min="0" step="0.01" required>
+                </div>
+                <button type="submit" class="btn btn-primary neon-button">Create Loan</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add User Modal -->
+    <div id="add-user-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Add New User</h2>
+                <button class="close-modal" onclick="closeModal('add-user-modal')">&times;</button>
+            </div>
+            <div id="user-error" class="error-message"></div>
+            <form id="add-user-form">
+                <div class="form-group">
+                    <label>Username *</label>
+                    <input type="text" id="user-username" required>
+                </div>
+                <div class="form-group">
+                    <label>Password *</label>
+                    <input type="password" id="user-password" required>
+                </div>
+                <div class="form-group">
+                    <label>Full Name *</label>
+                    <input type="text" id="user-fullname" required>
+                </div>
+                <div class="form-group">
+                    <label>Email (Optional)</label>
+                    <input type="email" id="user-email">
+                </div>
+                <div class="form-group">
+                    <label>Phone Number (Optional)</label>
+                    <input type="tel" id="user-phone">
+                </div>
+                <div class="form-group">
+                    <label>Address (Optional)</label>
+                    <textarea id="user-address"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary neon-button">Create User</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Loan Modal -->
+    <div id="edit-loan-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Edit Loan Amount</h2>
+                <button class="close-modal" onclick="closeModal('edit-loan-modal')">&times;</button>
+            </div>
+            <div id="edit-loan-error" class="error-message"></div>
+            <form id="edit-loan-form">
+                <input type="hidden" id="edit-loan-id">
+                <div class="form-group">
+                    <label>New Total Amount (TZS)</label>
+                    <input type="number" id="edit-loan-amount" min="0" step="0.01" required>
+                </div>
+                <button type="submit" class="btn btn-primary neon-button">Update Loan</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Quote Modal -->
+    <div id="add-quote-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Add Motivational Quote</h2>
+                <button class="close-modal" onclick="closeModal('add-quote-modal')">&times;</button>
+            </div>
+            <div id="quote-error" class="error-message"></div>
+            <form id="add-quote-form">
+                <div class="form-group">
+                    <label>Quote Text</label>
+                    <textarea id="quote-text" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Author</label>
+                    <input type="text" id="quote-author" value="Anonymous">
+                </div>
+                <button type="submit" class="btn btn-primary neon-button">Add Quote</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/auth.js"></script>
+    <script src="js/admin.js"></script>
+    <script src="js/quickloans.js"></script>
+</body>
+</html>
